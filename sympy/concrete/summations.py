@@ -525,6 +525,7 @@ class Sum(AddWithLimits, ExprWithIntLimits):
             return S.true
 
         ###  -------- Divergence test ----------- ###
+        lim_val = None
         try:
             lim_val = limit_seq(sequence_term, sym)
             if lim_val is not None and lim_val.is_zero is False:
@@ -541,24 +542,26 @@ class Sum(AddWithLimits, ExprWithIntLimits):
 
         order = O(sequence_term, (sym, S.Infinity))
 
-        ### --------- p-series test (1/n**p) ---------- ###
-        p_series_test = order.expr.match(sym**p)
-        if p_series_test is not None:
-            if p_series_test[p] < -1:
-                return S.true
-            if p_series_test[p] >= -1:
-                return S.false
-
-        ### ------------- comparison test ------------- ###
-        # 1/(n**p*log(n)**q*log(log(n))**r) comparison
-        n_log_test = (order.expr.match(1/(sym**p*log(1/sym)**q*log(-log(1/sym))**r)) or
-                      order.expr.match(1/(sym**p*(-log(1/sym))**q*log(-log(1/sym))**r)))
-        if n_log_test is not None:
-            if (n_log_test[p] > 1 or
-                (n_log_test[p] == 1 and n_log_test[q] > 1) or
-                (n_log_test[p] == n_log_test[q] == 1 and n_log_test[r] > 1)):
+        # A constant upper bound is inconclusive when the terms tend to zero.
+        if order.expr != 1 or lim_val is not S.Zero:
+            ### --------- p-series test (1/n**p) ---------- ###
+            p_series_test = order.expr.match(sym**p)
+            if p_series_test is not None:
+                if p_series_test[p] < -1:
                     return S.true
-            return S.false
+                if p_series_test[p] >= -1:
+                    return S.false
+
+            ### ------------- comparison test ------------- ###
+            # 1/(n**p*log(n)**q*log(log(n))**r) comparison
+            n_log_test = (order.expr.match(1/(sym**p*log(1/sym)**q*log(-log(1/sym))**r)) or
+                          order.expr.match(1/(sym**p*(-log(1/sym))**q*log(-log(1/sym))**r)))
+            if n_log_test is not None:
+                if (n_log_test[p] > 1 or
+                    (n_log_test[p] == 1 and n_log_test[q] > 1) or
+                    (n_log_test[p] == n_log_test[q] == 1 and n_log_test[r] > 1)):
+                        return S.true
+                return S.false
 
         ### ------------- Limit comparison test -----------###
         # (1/n) comparison

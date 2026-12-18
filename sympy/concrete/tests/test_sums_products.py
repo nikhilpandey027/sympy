@@ -1145,6 +1145,15 @@ def test_is_convergent():
     assert Sum(4/(n + 2) - 5/(n + 1) + 1/n,(n, 7, oo)).is_convergent() is S.true
 
 
+def test_is_convergent_constant_order():
+    telescoping = Sum(atan(n + 1) - atan(n), (n, 1, oo))
+    assert telescoping.doit() == pi/4
+    assert telescoping.is_convergent() is S.true
+    assert Sum(exp(n**Rational(-3, 2)) - 1, (n, 1, oo)).is_convergent() is S.true
+    assert Sum(exp(1/n) - 1, (n, 1, oo)).is_convergent() is S.false
+    assert Sum(1 - exp(1/n), (n, 1, oo)).is_convergent() is S.false
+
+
 def test_is_absolutely_convergent():
     assert Sum((-1)**n, (n, 1, oo)).is_absolutely_convergent() is S.false
     assert Sum((-1)**n/n**2, (n, 1, oo)).is_absolutely_convergent() is S.true
